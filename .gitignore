@@ -218,3 +218,21 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Project-specific ----
+# ML: never commit raw data, splits or large checkpoints (share via Drive/HF Hub)
+ml/data/*
+!ml/data/.gitkeep
+ml/saved_model/*
+!ml/saved_model/.gitkeep
+ml/results/*.joblib
+ml/results/*_false_positives.csv
+
+# Secrets / local state
+.env
+token.json
+credentials.json
+client_secret*.json
+*.db
+*.sqlite
+*.sqlite3
