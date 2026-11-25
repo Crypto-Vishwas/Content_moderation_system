@@ -46,6 +46,17 @@ class User(Base):
     __table_args__ = (CheckConstraint("role IN ('user','moderator')", name="ck_users_role"),)
 
 
+class OAuthToken(Base):
+    """Google OAuth credentials for one user. Lives only in the local DB (git-ignored)."""
+
+    __tablename__ = "oauth_tokens"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False)
+    token_json: Mapped[str] = mapped_column(Text, nullable=False)  # google.oauth2.credentials JSON
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+
 class ContactPreference(Base):
     """Per-user, per-sender setting. ``detection_enabled = False`` means the sender is exempt."""
 
