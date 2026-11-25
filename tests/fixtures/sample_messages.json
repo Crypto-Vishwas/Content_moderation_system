@@ -1,0 +1,23 @@
+{
+  "_note": "Synthetic demo data only. demo_score values are fixed fake scores for UI/testing, not model output.",
+  "user": {"email": "demo.user@example.com", "display_name": "Demo User"},
+  "moderator": {"email": "demo.moderator@example.com", "display_name": "Demo Moderator"},
+  "preferences": [
+    {"sender_email": "best.friend@example.com", "display_name": "Best Friend", "detection_enabled": false},
+    {"sender_email": "newsletter@example.org", "display_name": "Newsletter", "detection_enabled": true}
+  ],
+  "messages": [
+    {"gmail_message_id": "demo-001", "sender": "Colleague <colleague@example.com>", "subject": "Meeting notes",
+     "body": "Thanks for joining today, notes attached.", "demo_score": 0.03},
+    {"gmail_message_id": "demo-002", "sender": "Stranger <stranger@example.net>", "subject": "Re: your post",
+     "body": "That was a pretty dumb take honestly.", "demo_score": 0.41},
+    {"gmail_message_id": "demo-003", "sender": "troll@example.net", "subject": "hey",
+     "body": "You are an idiot and everyone knows it.", "demo_score": 0.66},
+    {"gmail_message_id": "demo-004", "sender": "abuser@example.net", "subject": "warning",
+     "body": "[synthetic highly abusive text]", "demo_score": 0.93},
+    {"gmail_message_id": "demo-005", "sender": "Best Friend <best.friend@example.com>", "subject": "lol",
+     "body": "shut up you idiot, see you tonight", "demo_score": 0.71},
+    {"gmail_message_id": "demo-006", "sender": "newsletter@example.org", "subject": "Weekly digest",
+     "body": "Here is what happened this week.", "demo_score": 0.01}
+  ]
+}
