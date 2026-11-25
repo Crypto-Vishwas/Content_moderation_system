@@ -1,0 +1,4 @@
+# Backend + database + tests. ML training deps are in ml/requirements.txt.
+sqlalchemy>=2.0,<3
+pydantic>=2.5,<3
+pytest>=7.4
