@@ -63,6 +63,13 @@ const httpApi = {
   getAuthStatus: () => request("/auth/status"),
   connectGmailUrl: () => `${BASE_URL}/auth/google`,
   disconnectGmail: () => request("/auth/disconnect", { method: "POST" }),
+  logout: () => request("/auth/logout", { method: "POST" }),
+  // Only works when the backend runs with DEV_LOGIN=true (local demos without Google).
+  devLogin: (role = "user") =>
+    request("/auth/dev-login", {
+      method: "POST",
+      body: { email: role === "moderator" ? "demo.moderator@example.com" : "demo.user@example.com", role },
+    }),
 
   // Messages
   getMessages: (filters = {}) => request("/messages", { query: filters }),

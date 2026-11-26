@@ -90,6 +90,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
 .btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); }
 .btn-small { padding: 0.25rem 0.6rem; font-size: 0.85rem; }
+.button-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.75rem 0; }
 .checkbox, .switch { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; }
 .field-error { color: var(--danger); font-size: 0.9rem; }
 

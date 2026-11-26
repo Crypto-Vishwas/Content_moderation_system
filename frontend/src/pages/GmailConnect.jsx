@@ -28,6 +28,23 @@ export default function GmailConnect({ auth, authLoading, authError, reloadAuth 
     window.location.href = api.connectGmailUrl();
   }
 
+  async function run(action) {
+    setBusy(true);
+    setError(null);
+    try {
+      await action();
+      await reloadAuth();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Backend started with DEV_LOGIN=true: allow signing in without Google (local demos only).
+  const showDemoLogin = !USE_MOCK && auth?.dev_login && !auth?.signed_in;
+  const showSignOut = !USE_MOCK && auth?.signed_in;
+
   async function disconnect() {
     setBusy(true);
     setError(null);
@@ -74,6 +91,32 @@ export default function GmailConnect({ auth, authLoading, authError, reloadAuth 
           </button>
         )}
       </section>
+
+      {showDemoLogin && (
+        <section className="card">
+          <h2>Demo sign-in</h2>
+          <p className="muted">
+            The backend is running with <code>DEV_LOGIN=true</code>, so you can try the app without a Google account.
+          </p>
+          <div className="button-row">
+            <button className="btn btn-primary" onClick={() => run(() => api.devLogin("user"))} disabled={busy}>
+              Demo login as user
+            </button>
+            <button className="btn btn-secondary" onClick={() => run(() => api.devLogin("moderator"))} disabled={busy}>
+              Demo login as moderator
+            </button>
+          </div>
+        </section>
+      )}
+
+      {showSignOut && (
+        <div className="button-row">
+          <span className="muted">Signed in as {auth.email} ({auth.role})</span>
+          <button className="btn btn-secondary" onClick={() => run(api.logout)} disabled={busy}>
+            Sign out
+          </button>
+        </div>
+      )}
 
       <section className="card">
         <h2>What this app can do</h2>

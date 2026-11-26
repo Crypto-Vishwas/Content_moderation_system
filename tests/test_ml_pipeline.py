@@ -1,8 +1,10 @@
 """Unit tests for the ML data pipeline. No GPU, dataset download or trained model needed."""
 
-import numpy as np
-import pandas as pd
 import pytest
+
+# ML packages live in ml/requirements.txt; skip (not fail) when only the backend deps are installed.
+np = pytest.importorskip("numpy")
+pd = pytest.importorskip("pandas")
 
 from ml import config
 from ml.dataset import add_binary_target, audit, clean_and_deduplicate, stratified_split

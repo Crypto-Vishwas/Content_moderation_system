@@ -47,7 +47,9 @@ def test_health(client):
 
 def test_requires_login(client):
     assert client.get("/messages").status_code == 401
-    assert client.get("/auth/status").json()["signed_in"] is False
+    status = client.get("/auth/status").json()
+    assert status["signed_in"] is False
+    assert status["dev_login"] is True  # conftest enables DEV_LOGIN so the UI can offer demo sign-in
 
 
 def test_full_flow(client):
