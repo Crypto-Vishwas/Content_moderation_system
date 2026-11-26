@@ -60,7 +60,7 @@ def test_severity_to_action_mapping():
 def test_non_exempt_message_is_classified_and_routed(db, user, score, status, queued):
     clf = CountingClassifier(default=score)
     msg = process_message(db, user.id, {"id": "m1", "sender": "x@example.com", "subject": "s", "body": "text"}, clf)
-    assert clf.calls == ["text"]
+    assert clf.calls == ["s\ntext"]  # subject + body
     assert msg.toxicity_score == score and msg.model_version == "distilbert-test"
     assert msg.status == status.value and not msg.exempted
     assert (db.query(ReviewItem).count() == 1) is queued

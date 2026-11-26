@@ -1,24 +1,12 @@
-"""Reference implementation of the moderation pipeline contract, used by tests.
+"""Test doubles for the moderation pipeline: a fake Gmail client and a counting classifier.
 
-retrieve -> extract -> check sender exemption -> (if not exempt) classify ->
-severity -> record + action   (development plan, sections 4 and 13)
-
-The real orchestration lives in ``backend/services/moderation_service.py``
-(Member 2). These tests pin down the behaviour that service must keep; once it
-lands, point ``process_message`` / ``sync_mailbox`` below at it and the tests
-become integration tests of the real code.
+``process_message`` / ``sync_mailbox`` are re-exported from the real
+``backend/services/moderation_service.py``.
 """
 
-from typing import Callable, Dict, List, Optional
+from typing import Dict, List, Optional
 
-from sqlalchemy.orm import Session
-
-from backend.database import crud
-from backend.database.models import Message
-
-
-class GmailAPIError(Exception):
-    pass
+from backend.services.gmail_service import GmailAPIError
 
 
 class FakeGmailClient:
@@ -50,53 +38,16 @@ class FakeGmailClient:
         raise GmailAPIError(f"unknown id {msg_id}")
 
 
-def process_message(db: Session, user_id: int, msg: Dict,
-                    classify: Callable[[str], Dict]) -> Optional[Message]:
-    """Returns the stored Message, or None if it was already processed."""
-    if crud.message_exists(db, user_id, msg["id"]):
-        return None
-    exempt = crud.is_sender_exempt(db, user_id, msg["sender"])
-    result = None if exempt else classify(msg.get("body", ""))
-    try:
-        return crud.record_moderation_result(
-            db, user_id,
-            gmail_message_id=msg["id"], sender=msg["sender"], subject=msg.get("subject"),
-            body=msg.get("body"), exempted=exempt,
-            toxicity_score=None if exempt else result["toxicity_score"],
-            model_version=None if exempt else result["model_version"],
-        )
-    except crud.DuplicateMessageError:
-        return None
-
-
-def sync_mailbox(db: Session, user_id: int, gmail: FakeGmailClient,
-                 classify: Callable[[str], Dict]) -> Dict:
-    summary = {"processed": 0, "skipped_duplicates": 0, "errors": 0}
-    try:
-        ids = gmail.list_message_ids()
-    except GmailAPIError as exc:
-        crud.log_processing_error(db, user_id, f"list failed: {exc}")
-        summary["errors"] += 1
-        return summary
-    for msg_id in dict.fromkeys(ids):  # de-dup IDs repeated across pages, keep order
-        if crud.message_exists(db, user_id, msg_id):
-            summary["skipped_duplicates"] += 1
-            continue
-        try:
-            msg = gmail.get_message(msg_id)
-        except GmailAPIError as exc:
-            crud.log_processing_error(db, user_id, str(exc), gmail_message_id=msg_id)
-            summary["errors"] += 1
-            continue
-        if process_message(db, user_id, msg, classify) is None:
-            summary["skipped_duplicates"] += 1
-        else:
-            summary["processed"] += 1
-    return summary
+# The real pipeline: tests now exercise backend/services/moderation_service.py.
+from backend.services.moderation_service import process_message, sync_mailbox  # noqa: E402,F401
 
 
 class CountingClassifier:
-    """Deterministic fake model: score from a lookup table; counts calls."""
+    """Deterministic fake model; counts calls.
+
+    The pipeline scores "subject\nbody", so a table key matches when it is
+    contained in the scored text.
+    """
 
     def __init__(self, scores: Optional[Dict[str, float]] = None, default: float = 0.05,
                  version: str = "distilbert-test"):
@@ -107,4 +58,5 @@ class CountingClassifier:
 
     def __call__(self, text: str) -> Dict:
         self.calls.append(text)
-        return {"toxicity_score": self.scores.get(text, self.default), "model_version": self.version}
+        score = next((v for k, v in self.scores.items() if k and k in text), self.default)
+        return {"toxicity_score": score, "model_version": self.version}

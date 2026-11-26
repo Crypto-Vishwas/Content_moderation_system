@@ -1,4 +1,14 @@
-# Backend + database + tests. ML training deps are in ml/requirements.txt.
+# Backend + database + tests. ML training deps are in ml/requirements.txt
+# (install those too to serve the real DistilBERT model: MODEL_MODE=real).
+fastapi>=0.110,<1
+uvicorn[standard]>=0.27
+itsdangerous>=2.1          # signed session cookies
+python-dotenv>=1.0
 sqlalchemy>=2.0,<3
 pydantic>=2.5,<3
+google-api-python-client>=2.100
+google-auth>=2.25
+google-auth-oauthlib>=1.2
+requests>=2.31
 pytest>=7.4
+httpx>=0.26                # FastAPI TestClient

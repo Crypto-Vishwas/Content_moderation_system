@@ -4,7 +4,7 @@ import pytest
 
 from backend.database import crud
 from backend.database.models import Message
-from pipeline_stub import CountingClassifier, FakeGmailClient, process_message, sync_mailbox
+from pipeline_stub import CountingClassifier, FakeGmailClient, GmailAPIError, process_message, sync_mailbox
 
 
 def _m(i, sender="s@example.com", body=None):
@@ -51,8 +51,8 @@ def test_same_gmail_id_allowed_for_different_users(db, user, other_user):
 
 def test_list_failure_is_logged_and_nothing_written(db, user):
     gmail = FakeGmailClient([[_m(1)], [_m(2)]], fail_on_page=1)
-    summary = sync_mailbox(db, user.id, gmail, CountingClassifier())
-    assert summary == {"processed": 0, "skipped_duplicates": 0, "errors": 1}
+    with pytest.raises(GmailAPIError):
+        sync_mailbox(db, user.id, gmail, CountingClassifier())
     assert db.query(Message).count() == 0
     assert crud.list_logs(db, user.id)[0].event == "processing_error"
 

@@ -7,6 +7,10 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("DATABASE_URL", "sqlite://")  # never touch a real DB file in tests
+os.environ.setdefault("GMAIL_MODE", "mock")
+os.environ.setdefault("MODEL_MODE", "mock")
+os.environ.setdefault("DEV_LOGIN", "true")
+os.environ.setdefault("SESSION_SECRET", "test-secret")
 
 
 @pytest.fixture()

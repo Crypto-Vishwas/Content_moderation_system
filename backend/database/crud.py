@@ -33,7 +33,7 @@ from backend.database.constants import (
     action_for_severity,
     severity_for_score,
 )
-from backend.database.models import ContactPreference, Message, ModerationLog, ReviewItem, User
+from backend.database.models import ContactPreference, Message, ModerationLog, OAuthToken, ReviewItem, User
 
 SNIPPET_MAX_CHARS = int(os.getenv("SNIPPET_MAX_CHARS", "200"))
 STORE_SNIPPETS = os.getenv("STORE_SNIPPETS", "true").lower() == "true"
@@ -134,6 +134,34 @@ def set_gmail_connected(db: Session, user_id: int, connected: bool,
         user.last_history_id = history_id
     db.commit()
     return user
+
+
+def set_user_role(db: Session, user_id: int, role: UserRole) -> User:
+    user = get_user(db, user_id)
+    user.role = UserRole(role).value
+    db.commit()
+    return user
+
+
+# ---- OAuth tokens ------------------------------------------------------------
+def save_oauth_token(db: Session, user_id: int, token_json: str) -> None:
+    row = db.scalar(select(OAuthToken).where(OAuthToken.user_id == user_id))
+    if row is None:
+        db.add(OAuthToken(user_id=user_id, token_json=token_json))
+    else:
+        row.token_json = token_json
+    db.commit()
+
+
+def get_oauth_token(db: Session, user_id: int) -> Optional[str]:
+    return db.scalar(select(OAuthToken.token_json).where(OAuthToken.user_id == user_id))
+
+
+def delete_oauth_token(db: Session, user_id: int) -> None:
+    row = db.scalar(select(OAuthToken).where(OAuthToken.user_id == user_id))
+    if row is not None:
+        db.delete(row)
+        db.commit()
 
 
 # ---- contact preferences -----------------------------------------------------

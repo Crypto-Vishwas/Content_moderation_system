@@ -4,12 +4,23 @@ Timestamps are ISO-8601 UTC. ``toxicity_score`` and ``model_version`` are
 ``null`` for exempted senders.
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
+from typing_extensions import Annotated
 
 from backend.database.constants import Action, LogEvent, MessageStatus, ReviewStatus, Severity
+
+
+def _as_utc(value: Optional[datetime]) -> Optional[datetime]:
+    """SQLite drops tzinfo; stored values are UTC, so re-attach it before serialising."""
+    if value is not None and value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value
+
+
+UTCDateTime = Annotated[datetime, AfterValidator(_as_utc)]
 
 
 class _ORM(BaseModel):
@@ -23,7 +34,7 @@ class UserOut(_ORM):
     display_name: Optional[str] = None
     role: str
     gmail_connected: bool
-    created_at: datetime
+    created_at: UTCDateTime
 
 
 # ---- Contact preferences -----------------------------------------------------
@@ -45,8 +56,8 @@ class PreferenceOut(_ORM):
     sender_email: str
     display_name: Optional[str] = None
     detection_enabled: bool
-    created_at: datetime
-    updated_at: datetime
+    created_at: UTCDateTime
+    updated_at: UTCDateTime
 
 
 class PreferencesUpdate(BaseModel):
@@ -64,7 +75,7 @@ class IncomingMessage(BaseModel):
     subject: Optional[str] = None
     body: str = ""
     thread_id: Optional[str] = None
-    received_at: Optional[datetime] = None
+    received_at: Optional[UTCDateTime] = None
 
 
 class MessageOut(_ORM):
@@ -74,8 +85,8 @@ class MessageOut(_ORM):
     sender_name: Optional[str] = None
     subject: Optional[str] = None
     snippet: Optional[str] = None
-    received_at: Optional[datetime] = None
-    processed_at: datetime
+    received_at: Optional[UTCDateTime] = None
+    processed_at: UTCDateTime
     exempted: bool
     toxicity_score: Optional[float] = None
     model_version: Optional[str] = None
@@ -115,8 +126,8 @@ class ReviewItemOut(_ORM):
     status: ReviewStatus
     reviewer_id: Optional[int] = None
     decision_note: Optional[str] = None
-    created_at: datetime
-    decided_at: Optional[datetime] = None
+    created_at: UTCDateTime
+    decided_at: Optional[UTCDateTime] = None
     message: MessageOut
 
 
@@ -132,7 +143,7 @@ class ModerationLogOut(_ORM):
     action: Optional[Action] = None
     actor_id: Optional[int] = None
     details: Optional[str] = None
-    created_at: datetime
+    created_at: UTCDateTime
 
 
 # ---- Errors ------------------------------------------------------------------
