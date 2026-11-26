@@ -85,8 +85,8 @@ To try only the UI with no backend at all: `cd frontend && npm install && npm ru
 
 The trained model (~250 MB) is too large for Git. Either:
 
-- **Download it:** get `saved_model.zip` from the team's shared Drive folder and unzip it so that
-  `ml/saved_model/config.json` exists (`unzip saved_model.zip -d ml/`), or
+- **Download it:** get [`saved_model.zip` from Google Drive](https://drive.google.com/file/d/1A0HJRvr0ywCvelhAJIgd3AI_HXZG5nrQ/view?usp=drive_link)
+  and unzip it so that `ml/saved_model/config.json` exists (`unzip saved_model.zip -d ml/`), or
 - **Train it yourself:** follow [ml/README.md](ml/README.md) (about 6 hours on an Apple M4, faster on a GPU).
 
 Then:
