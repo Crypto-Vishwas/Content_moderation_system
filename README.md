@@ -39,6 +39,16 @@ The thresholds come from the validation threshold sweep and can be changed in `.
 (`THRESHOLD_LOW`, `THRESHOLD_MEDIUM`, `THRESHOLD_HIGH`). Only a short snippet of each e-mail
 is stored, never the full body.
 
+## Screenshots
+
+Shown with the frontend's built-in demo data (`VITE_USE_MOCK=true`).
+
+| Dashboard | Messages |
+|---|---|
+| ![Dashboard with message counts and the analyze-text box](docs/screenshots/dashboard.png) | ![Message list with severity badges, a warning, a held message and a hidden message](docs/screenshots/messages.png) |
+
+![Moderator review queue with approve and reject buttons](docs/screenshots/moderator.png)
+
 ## Results
 
 DistilBERT fine-tuned on the Jigsaw Toxic Comment dataset (159k comments, 80/10/10 stratified
