@@ -1,0 +1,21 @@
+{
+  "_note": "Synthetic demo data. Scores are fixed fake values, not model output.",
+  "user": { "id": 1, "email": "demo.user@example.com", "display_name": "Demo User", "role": "moderator", "gmail_connected": true },
+  "preferences": [
+    { "id": 1, "sender_email": "best.friend@example.com", "display_name": "Best Friend", "detection_enabled": false },
+    { "id": 2, "sender_email": "newsletter@example.org", "display_name": "Newsletter", "detection_enabled": true }
+  ],
+  "messages": [
+    { "gmail_message_id": "demo-001", "sender": "Colleague <colleague@example.com>", "subject": "Meeting notes", "body": "Thanks for joining today, notes attached.", "score": 0.03, "minutes_ago": 5 },
+    { "gmail_message_id": "demo-002", "sender": "Stranger <stranger@example.net>", "subject": "Re: your post", "body": "That was a pretty dumb take honestly.", "score": 0.41, "minutes_ago": 22 },
+    { "gmail_message_id": "demo-003", "sender": "troll@example.net", "subject": "hey", "body": "You are an idiot and everyone knows it.", "score": 0.66, "minutes_ago": 48 },
+    { "gmail_message_id": "demo-004", "sender": "abuser@example.net", "subject": "warning", "body": "[synthetic highly abusive text]", "score": 0.93, "minutes_ago": 95 },
+    { "gmail_message_id": "demo-005", "sender": "Best Friend <best.friend@example.com>", "subject": "lol", "body": "shut up you idiot, see you tonight", "score": 0.71, "minutes_ago": 130 },
+    { "gmail_message_id": "demo-006", "sender": "newsletter@example.org", "subject": "Weekly digest", "body": "Here is what happened this week.", "score": 0.01, "minutes_ago": 300 },
+    { "gmail_message_id": "demo-007", "sender": "Reviewer <reviewer@example.com>", "subject": "Feedback on draft", "body": "This section is garbage, rewrite it.", "score": 0.55, "minutes_ago": 400 }
+  ],
+  "sync_batch": [
+    { "gmail_message_id": "demo-101", "sender": "Team Lead <lead@example.com>", "subject": "Standup moved", "body": "Standup is at 10:30 tomorrow.", "score": 0.02 },
+    { "gmail_message_id": "demo-102", "sender": "rando@example.net", "subject": "re: comment", "body": "nobody asked for your stupid opinion", "score": 0.47 }
+  ]
+}
