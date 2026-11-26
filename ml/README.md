@@ -56,12 +56,71 @@ them — the 0.30 / 0.50 / 0.80 values in the plan are starting points only.
 
 ## Results
 
-No numbers are committed until real experiments are run. After training, copy
-the key figures from `ml/results/*.json` here (accuracy, precision, recall, F1,
-ROC-AUC, confusion matrix, latency p50/p95, baseline comparison).
+Full Jigsaw train set: 159,571 comments, 159,358 after removing 213 duplicates or empty
+texts, split 127,486 / 15,936 / 15,936 (stratified). The toxic class is 10.2% of the data. Trained on an Apple M4 (MPS) with batch size 8 ×
+gradient accumulation 2 (effective 16), 3 epochs, about 6 hours. Model version `distilbert-v1`.
+
+### Test set (15,936 comments, threshold 0.5)
+
+| Metric | TF-IDF + LogReg baseline | **DistilBERT** |
+|---|---|---|
+| Accuracy | 0.958 | **0.968** |
+| Precision | 0.777 | **0.864** |
+| Recall | **0.826** | 0.817 |
+| F1 | 0.801 | **0.840** |
+| ROC-AUC | 0.978 | **0.987** |
+| PR-AUC | 0.894 | **0.929** |
+| False positive rate | 2.68% | **1.46%** |
+| Latency p50 / p95 (single message, CPU) | 0.7 / 2.0 ms | 15.4 / 34.6 ms |
+
+DistilBERT confusion matrix: TN 14,107 · FP 209 · FN 296 · TP 1,324.
+DistilBERT flags about **45% fewer clean messages** than the baseline (209 vs 384 false positives)
+for almost the same recall. Latency is well within the plan's real-time target.
+
+### Training history (validation)
+
+| Epoch | Train loss | Precision | Recall | F1 | ROC-AUC |
+|---|---|---|---|---|---|
+| 1 | 0.121 | 0.768 | 0.883 | 0.822 | 0.987 |
+| **2 (kept)** | 0.071 | 0.866 | 0.831 | **0.848** | 0.988 |
+| 3 | 0.040 | 0.845 | 0.839 | 0.842 | 0.987 |
+
+Epoch 3 starts to overfit (training loss falls, validation F1 drops), so the epoch 2 checkpoint is kept.
+
+### Threshold choice (validation sweep)
+
+| Threshold | Precision | Recall | F1 | FPR |
+|---|---|---|---|---|
+| 0.30 | 0.840 | 0.851 | 0.845 | 1.83% |
+| 0.50 | 0.866 | 0.831 | 0.848 | 1.45% |
+| 0.80 | 0.897 | 0.786 | 0.838 | 1.02% |
+
+F1 is flat between 0.30 and 0.60, so the plan's thresholds hold up. A score of 0.30 or more
+(warn) catches 85% of toxic messages, and 0.80 or more (restrict) is right about 90% of the
+time. The backend keeps 0.30 / 0.50 / 0.80.
+
+### Limitations
+
+- Trained on Wikipedia talk-page comments, not e-mail. Phrasing in e-mails, especially
+  sarcasm and quoted text, may score differently.
+- English only. The label is binary (any of the six Jigsaw labels), so the score does not
+  say *which* kind of toxicity.
+- Identity terms can raise scores (a known Jigsaw bias). Review
+  `ml/results/false_positives.csv` (git-ignored, created by `ml.evaluate`).
+
+Raw numbers: `ml/results/{distilbert_metrics,baseline_metrics,training_history,data_audit}.json`
+and `comparison.txt`.
 
 ## Sharing the trained model
 
-`ml/saved_model/` (~260 MB) is not committed. Share it via Google Drive or the
-Hugging Face Hub and unzip into `ml/saved_model/`; `predict_toxicity` will load
-it without retraining.
+`ml/saved_model/` (~260 MB) is not committed. Download the trained model
+(`distilbert-v1`, best epoch 2) from Google Drive:
+
+https://drive.google.com/file/d/1A0HJRvr0ywCvelhAJIgd3AI_HXZG5nrQ/view?usp=sharing
+
+```bash
+cd ml && unzip saved_model.zip   # creates ml/saved_model/
+```
+
+`predict_toxicity` then loads it without retraining. Check that
+`ml/saved_model/model_metadata.json` reports `"model_version": "distilbert-v1"`.

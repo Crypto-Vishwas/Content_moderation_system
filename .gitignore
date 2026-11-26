@@ -236,3 +236,6 @@ client_secret*.json
 *.db
 *.sqlite
 *.sqlite3
+
+# Shared model archive (distributed via Google Drive)
+ml/*.zip
