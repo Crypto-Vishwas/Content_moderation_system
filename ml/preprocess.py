@@ -72,7 +72,13 @@ class ToxicityDataset:
         return item
 
 
-def make_collate_fn(tokenizer, max_length: int = 256):
+def make_collate_fn(tokenizer, max_length: int = 256, pad_to_multiple_of: Optional[int] = 64):
+    """Dynamic padding, rounded up to a multiple of ``pad_to_multiple_of``.
+
+    Rounding keeps the number of distinct tensor shapes small (4 shapes for
+    max_length 256). Apple MPS caches buffers per shape, so unbounded shape
+    variety makes memory grow until it runs out.
+    """
     import torch
 
     def collate(batch):
@@ -81,6 +87,7 @@ def make_collate_fn(tokenizer, max_length: int = 256):
             truncation=True,
             padding=True,
             max_length=max_length,
+            pad_to_multiple_of=pad_to_multiple_of,
             return_tensors="pt",
         )
         if "label" in batch[0]:

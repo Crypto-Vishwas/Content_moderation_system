@@ -1,0 +1,9 @@
+metric                   TF-IDF+LR  DistilBERT
+accuracy                    0.9582      0.9683
+precision                   0.7770      0.8637
+recall                      0.8259      0.8173
+f1                          0.8007      0.8398
+roc_auc                     0.9780      0.9872
+false_positive_rate         0.0268      0.0146
+latency p50 (ms)              0.70       15.42
+latency p95 (ms)              2.02       34.57

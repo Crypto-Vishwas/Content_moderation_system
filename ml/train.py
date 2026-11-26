@@ -85,6 +85,11 @@ def main(argv=None) -> None:
     parser.add_argument("--seed", type=int, default=config.SEED)
     parser.add_argument("--sample", type=int, default=0, help="Sub-sample N training rows (smoke tests).")
     parser.add_argument(
+        "--grad-accum", type=int, default=1,
+        help="Accumulate gradients over N batches. Use --batch-size 8 --grad-accum 2 to keep an "
+             "effective batch of 16 with half the memory.",
+    )
+    parser.add_argument(
         "--class-weighted",
         action="store_true",
         help="Weight the loss by inverse class frequency (helps recall on the minority toxic class).",
@@ -127,7 +132,8 @@ def main(argv=None) -> None:
          "weight_decay": 0.0},
     ]
     optimizer = torch.optim.AdamW(params, lr=args.lr)
-    total_steps = len(train_loader) * args.epochs
+    grad_accum = max(1, args.grad_accum)
+    total_steps = -(-len(train_loader) // grad_accum) * args.epochs  # optimizer steps
     scheduler = get_linear_schedule_with_warmup(
         optimizer, num_warmup_steps=int(total_steps * args.warmup_ratio), num_training_steps=total_steps
     )
@@ -150,15 +156,21 @@ def main(argv=None) -> None:
             batch = {k: v.to(device) for k, v in batch.items()}
             logits = model(**batch).logits
             loss = loss_fn(logits, labels)
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            optimizer.step()
-            scheduler.step()
-            optimizer.zero_grad()
+            (loss / grad_accum).backward()
+            if step % grad_accum == 0 or step == len(train_loader):
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                optimizer.step()
+                scheduler.step()
+                optimizer.zero_grad(set_to_none=True)
             running += loss.item()
+            del logits, loss, batch, labels
+            if device.type == "mps" and step % 50 == 0:
+                torch.mps.empty_cache()  # release cached MPS buffers; prevents slow OOM growth
             if step % 200 == 0:
                 print(f"epoch {epoch} step {step}/{len(train_loader)} loss {running / step:.4f}")
 
+        if device.type == "mps":
+            torch.mps.empty_cache()
         y_val, s_val = predict_scores(model, val_loader, device)
         val_metrics = classification_metrics(y_val, s_val, threshold=0.5)
         val_metrics["epoch"] = epoch
@@ -184,6 +196,7 @@ def main(argv=None) -> None:
                     "epochs": args.epochs, "batch_size": args.batch_size, "lr": args.lr,
                     "weight_decay": args.weight_decay, "warmup_ratio": args.warmup_ratio,
                     "seed": args.seed, "sample": args.sample, "class_weighted": args.class_weighted,
+                    "grad_accum": grad_accum,
                 },
                 "trained_at": datetime.now(timezone.utc).isoformat(),
             }

@@ -1,0 +1,55 @@
+{
+  "raw": {
+    "n_rows": 159571,
+    "missing_values": {},
+    "empty_texts_after_cleaning": 1,
+    "duplicate_ids": 0,
+    "duplicate_texts_exact": 0,
+    "duplicate_texts_normalized": 212,
+    "label_positive_counts": {
+      "toxic": 15294,
+      "severe_toxic": 1595,
+      "obscene": 8449,
+      "threat": 478,
+      "insult": 7877,
+      "identity_hate": 1405
+    },
+    "label_positive_rate": {
+      "toxic": 0.0958,
+      "severe_toxic": 0.01,
+      "obscene": 0.0529,
+      "threat": 0.003,
+      "insult": 0.0494,
+      "identity_hate": 0.0088
+    },
+    "binary_target": {
+      "positive": 16225,
+      "negative": 143346,
+      "positive_rate": 0.1017
+    },
+    "word_length": {
+      "mean": 67.3,
+      "median": 36.0,
+      "p95": 230.0,
+      "max": 1411
+    }
+  },
+  "after_cleaning": {
+    "n_rows": 159358,
+    "rows_removed": 213
+  },
+  "splits": {
+    "train": {
+      "n_rows": 127486,
+      "positive_rate": 0.1016
+    },
+    "val": {
+      "n_rows": 15936,
+      "positive_rate": 0.1017
+    },
+    "test": {
+      "n_rows": 15936,
+      "positive_rate": 0.1017
+    }
+  }
+}
