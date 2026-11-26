@@ -75,9 +75,10 @@ def auth_status(request: Request, db: Session = Depends(get_db)):
         except crud.NotFoundError:
             request.session.clear()
     if user is None:
-        return {"connected": False, "email": None, "role": None, "display_name": None, "signed_in": False}
+        return {"connected": False, "email": None, "role": None, "display_name": None, "signed_in": False,
+                "dev_login": settings.dev_login}
     return {"connected": user.gmail_connected, "email": user.email, "role": user.role,
-            "display_name": user.display_name, "signed_in": True}
+            "display_name": user.display_name, "signed_in": True, "dev_login": settings.dev_login}
 
 
 @router.post("/disconnect")

@@ -239,3 +239,5 @@ client_secret*.json
 
 # Shared model archive (distributed via Google Drive)
 ml/*.zip
+*.db-shm
+*.db-wal
